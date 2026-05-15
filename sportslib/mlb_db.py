@@ -4,7 +4,7 @@ Caches MLB game scores and standings in SQLite. Only fetches from the
 MLB API when data is missing or stale.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 from .mlb import MLBScores, MLBStandings
 from .db import get_db
@@ -18,7 +18,7 @@ class MLBDB:
 
     @staticmethod
     def _now():
-        return datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+        return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     @staticmethod
     def _is_stale(fetched_at, hours):
@@ -26,7 +26,7 @@ class MLBDB:
             return True
         try:
             fetched = datetime.strptime(fetched_at, "%Y-%m-%dT%H:%M:%SZ")
-            age = (datetime.utcnow() - fetched).total_seconds() / 3600
+            age = (datetime.now(timezone.utc) - fetched.replace(tzinfo=timezone.utc)).total_seconds() / 3600
             return age > hours
         except (ValueError, TypeError):
             return True
@@ -90,7 +90,7 @@ class MLBDB:
         end = datetime.strptime(end_date, "%Y-%m-%d") if end_date else datetime.now()
         all_games = {}
         for i in range(days, 0, -1):
-            d = end - __import__("datetime").timedelta(days=i)
+            d = end - timedelta(days=i)
             date_str = d.strftime("%Y-%m-%d")
             day_games = MLBDB.refresh_games(date_str, force=force)
             if day_games:

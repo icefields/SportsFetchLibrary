@@ -2,27 +2,33 @@
 """SportsFetch — NHL, MLB & IndyCar scores, standings, and schedule from the CLI.
 
 Usage:
-    python3 sports.py nhl scores [--date YYYY-MM-DD] [--last N]
+    python3 sports.py nhl scores [--date YYYY-MM-DD] [--last N] [--watch SECS]
     python3 sports.py nhl standings [--date YYYY-MM-DD]
     python3 sports.py nhl playoffs
-    python3 sports.py mlb scores [--date YYYY-MM-DD] [--last N]
+    python3 sports.py mlb scores [--date YYYY-MM-DD] [--last N] [--watch SECS]
     python3 sports.py mlb standings
     python3 sports.py indycar schedule [--year YEAR]
-    python3 sports.py indycar standings [--type TYPE]
+    python3 sports.py indycar standings [--type TYPE] [--year YEAR]
     python3 sports.py indycar results RACE_SLUG [--year YEAR]
+    python3 sports.py indycar races
+    python3 sports.py indycar drivers
 
 Examples:
     python3 sports.py nhl scores                    # today's games
     python3 sports.py nhl scores --last 3            # last 3 days with completed games
+    python3 sports.py nhl scores --watch 30          # live mode, refresh every 30s
     python3 sports.py nhl scores --date 2026-05-09   # specific date
     python3 sports.py nhl standings --date 2026-03-01
     python3 sports.py nhl playoffs
     python3 sports.py mlb scores --last 2
     python3 sports.py mlb standings
     python3 sports.py indycar schedule              # 2026 schedule (default)
+    python3 sports.py indycar schedule --year 2024  # past season
     python3 sports.py indycar standings             # driver standings
+    python3 sports.py indycar standings --year 2024 # 2024 final standings
     python3 sports.py indycar results St-Petersburg  # race results by slug
-    python3 sports.py indycar results Long-Beach --year 2026
+    python3 sports.py indycar drivers              # driver bio info
+    python3 sports.py indycar races                # list available race slugs
 """
 
 import argparse

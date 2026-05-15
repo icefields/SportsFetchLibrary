@@ -60,11 +60,5 @@ INDYCAR_SCHEDULE_SLUGS_2026 = [
     "Markham",             # Ontario Honda Dealers Indy at Markham
 ]
 
-# IndyCar standings column mapping (from HTML table headers)
-INDYCAR_STANDINGS_COLUMNS = [
-    "rank", "car_number", "driver", "team", "engine",
-    "points", "behind", "starts", "wins", "poles", "top_5", "top_10", "laps_led",
-]
-
 # IndyCar emoji
 INDYCAR_EMOJI = "🏎️"

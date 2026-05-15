@@ -11,10 +11,10 @@ No API key required. No external dependencies.
 import json
 import re
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 from html import unescape
 
-from .config import INDYCAR_BASE, INDYCAR_EMOJI, INDYCAR_SCHEDULE_SLUGS_2026, INDYCAR_STANDINGS_COLUMNS, REQUEST_TIMEOUT, USER_AGENT
+from .config import INDYCAR_BASE, INDYCAR_EMOJI, INDYCAR_SCHEDULE_SLUGS_2026, REQUEST_TIMEOUT, USER_AGENT
 from .db import get_db
 
 
@@ -199,6 +199,7 @@ class IndyCarSchedule:
                     "end_date": "",
                     "location": "",
                     "track": "",
+                    "winner": {},
                     "url": f"{INDYCAR_BASE}/Schedule/{year}/{slug}",
                 }
                 races.append(race)
@@ -484,7 +485,7 @@ class IndyCarDB:
 
     @staticmethod
     def _now():
-        return datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+        return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     @staticmethod
     def _is_stale(fetched_at, hours):
@@ -493,7 +494,7 @@ class IndyCarDB:
             return True
         try:
             fetched = datetime.strptime(fetched_at, "%Y-%m-%dT%H:%M:%SZ")
-            age = (datetime.utcnow() - fetched).total_seconds() / 3600
+            age = (datetime.now(timezone.utc) - fetched.replace(tzinfo=timezone.utc)).total_seconds() / 3600
             return age > hours
         except (ValueError, TypeError):
             return True
@@ -601,8 +602,15 @@ class IndyCarDB:
         db = get_db()
 
         if not force:
-            # Check freshness
-            table = "indycar_standings" if standings_type == "driver" else "indycar_engine_standings"
+            # Check freshness (whitelist table names to prevent injection)
+            _STANDINGS_TABLES = {
+                "driver": "indycar_standings",
+                "entrants": "indycar_standings",
+                "rookie": "indycar_standings",
+                "EngineManufacturer": "indycar_engine_standings",
+                "FirestonePitStopPerformanceAward": "indycar_engine_standings",
+            }
+            table = _STANDINGS_TABLES.get(standings_type, "indycar_standings")
             row = db.execute(
                 f"SELECT MAX(fetched_at) as fetched_at FROM {table} WHERE year = ?", (year,)
             ).fetchone()
