@@ -1,6 +1,6 @@
 # SportsFetch
 
-A zero-dependency Python library and CLI for fetching NHL and MLB scores, standings, and playoff data from free public APIs. No API keys required.
+A Python library and CLI for fetching NHL, MLB, and IndyCar data from free public sources. No API keys required. Data is cached in a local SQLite database — remote fetches only happen when data is missing or stale.
 
 No ads. No trackers. No bloated websites. Just the data.
 
@@ -9,7 +9,7 @@ No ads. No trackers. No bloated websites. Just the data.
 ## Requirements
 
 - Python 3.10+
-- No external dependencies — uses only the standard library (`urllib`, `json`, `argparse`, `datetime`)
+- No external dependencies — uses only the standard library (`urllib`, `json`, `argparse`, `datetime`, `sqlite3`)
 
 ---
 
@@ -30,6 +30,14 @@ python3 sports.py mlb scores                         # today's games
 python3 sports.py mlb scores --last 2                 # last 2 days of completed games
 python3 sports.py mlb scores --date 2026-05-10        # specific date
 python3 sports.py mlb standings                        # current standings
+
+# IndyCar
+python3 sports.py indycar schedule                     # 2026 season schedule (with winners)
+python3 sports.py indycar standings                    # driver standings
+python3 sports.py indycar standings -t EngineManufacturer  # engine manufacturer standings
+python3 sports.py indycar results St-Petersburg        # race result summary
+python3 sports.py indycar races                        # list available race slugs
+python3 sports.py indycar schedule --refresh           # force refresh from remote
 ```
 
 ---
@@ -39,12 +47,15 @@ python3 sports.py mlb standings                        # current standings
 ```
 python3 sports.py <league> <command> [options]
 
-Leagues:    nhl, mlb
-Commands:    scores, standings, playoffs
+Leagues:    nhl, mlb, indycar
+Commands:    scores, standings, playoffs, schedule, results, races
 
 Options:
   --date, -d YYYY-MM-DD    Query a specific date (default: today)
   --last, -n N             Show scores from the last N days (scores only)
+  --year, -y YEAR          Season year (default: 2026, IndyCar only)
+  --type, -t TYPE          Standings type: driver, entrants, rookie, EngineManufacturer
+  --refresh, -r            Force refresh from remote (bypass cache)
 ```
 
 ### Examples

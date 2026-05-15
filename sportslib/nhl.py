@@ -96,9 +96,18 @@ class NHLStandings:
 
     @staticmethod
     def fetch(date_str):
-        """Return raw standings for a date."""
+        """Return raw standings for a date.
+
+        Uses /standings/now during playoffs when date-specific
+        endpoints return empty data.
+        """
         data = _fetch(f"{NHL_BASE}/standings/{date_str}")
-        return data.get("standings", [])
+        teams = data.get("standings", [])
+        if not teams:
+            # During playoffs, date-specific standings may be empty
+            data = _fetch(f"{NHL_BASE}/standings/now")
+            teams = data.get("standings", [])
+        return teams
 
     @staticmethod
     def format(teams):
